@@ -1,0 +1,93 @@
+# this is hparams template     
+data_io:
+  path:
+    username:
+      hostname:
+        pt: /pt_path/
+        data: /data_path/
+        asset: /asset_path/
+  dataset:
+    num_workers: 10
+    dataset_list: [pop]
+    only_training: []
+    label_type: chord
+    data_ratio: {train: 8, eval: 1, test: 1}
+  loader:
+    num_workers: 10
+    batch_size: 32
+    drop_last: True
+    pin_memory: True
+  preprocess:
+    chord:
+      sr: 44100
+      inst_length: 4410 * 512
+      skip_interval: 4410 * 256
+      hop_length: 4410
+      crop_length: 4410 * 256
+      spec_type: cqt
+      frame_length: 8192
+      aug:
+        pitch: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]
+
+signal_processor:
+    cqt:
+      apply_log: False
+      n_bins: 144
+      bins_per_octave: 24
+
+experiment: 
+  chord:
+    idx: -1
+    max_epoch: 10000
+    save_epoch: 200
+    early_stop_epoch: 10
+    lr: 0.00001
+    verbose: True
+    logging_step: 10
+    num_ckpt: 1
+    selection_criteria: total_loss
+    model_name: ChordTransformer
+    metrics:
+      - token_accuracy_with_ignore_287
+      - token_accuracy_in_0-256
+      - token_accuracy_in_257-269
+      - token_accuracy_in_270-284
+    decoding_overlap: True
+    decoding_hop_size: 256
+    remove_end_size: 0
+
+optimizer:
+  adam:
+    betas: [0.9, 0.98]
+    eps: 0.000000001
+    weight_decay: 0
+
+scheduler:
+  reducelronp:
+    mode: 'min'
+    factor: 0.5
+    min_lr:  0.000001
+    patience: 3
+    verbose: True
+
+model:
+  ChordTransformer:
+    chord:
+      d_src_enc: 144
+      d_emb_enc: 512
+      max_len_enc: 257
+      n_layers_enc: 4
+      n_head_enc: 8
+      d_k_enc: 64
+      d_v_enc: 64 
+      d_inner_enc: 1024
+      d_emb_dec: 512
+      max_len_dec: 512
+      n_layers_dec: 4
+      n_head_dec: 8 
+      d_k_dec: 64
+      d_v_dec: 64
+      d_inner_dec: 1024 
+      dropout: 0.1 
+      attn_dropout: 0.1 
+      n_labels: 288
